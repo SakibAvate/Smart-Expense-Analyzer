@@ -1,0 +1,23 @@
+{
+  "name": "smart-expense-analyzer",
+  "version": "1.0.0",
+  "description": "A deployable fintech dashboard for expense tracking, budget monitoring, and local AI-style financial insights.",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "test": "node scripts/smoke-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "fintech",
+    "expense-analyzer",
+    "budgeting",
+    "ai-insights",
+    "personal-finance"
+  ],
+  "license": "MIT"
+}

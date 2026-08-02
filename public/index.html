@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Expense Analyzer</title>
+    <meta name="description" content="A fintech expense analyzer with budget tracking, CSV import, forecasting, and local AI-style insights.">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main">
+        <a class="brand" href="#dashboard" aria-label="Smart Expense Analyzer dashboard">
+          <span class="brand-mark" aria-hidden="true">SE</span>
+          <span>
+            <strong>Smart Expense</strong>
+            <small>Analyzer</small>
+          </span>
+        </a>
+
+        <nav class="nav-list" aria-label="Sections">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <span class="nav-icon" aria-hidden="true">01</span>
+            Dashboard
+          </button>
+          <button class="nav-item" data-view="transactions" type="button">
+            <span class="nav-icon" aria-hidden="true">02</span>
+            Transactions
+          </button>
+          <button class="nav-item" data-view="budgets" type="button">
+            <span class="nav-icon" aria-hidden="true">03</span>
+            Budgets
+          </button>
+          <button class="nav-item" data-view="insights" type="button">
+            <span class="nav-icon" aria-hidden="true">04</span>
+            Insights
+          </button>
+        </nav>
+
+        <div class="sidebar-panel">
+          <span class="panel-label">Financial score</span>
+          <strong id="sidebarScore">--</strong>
+          <div class="score-bar" aria-hidden="true"><span id="sidebarScoreBar"></span></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">FinTech + local intelligence</p>
+            <h1>Smart Expense Analyzer</h1>
+          </div>
+          <div class="topbar-actions" aria-label="Primary actions">
+            <button class="button secondary" id="themeToggle" type="button" aria-label="Toggle color theme">
+              <span aria-hidden="true">◐</span>
+            </button>
+            <button class="button secondary" id="importButton" type="button">Import CSV</button>
+            <button class="button primary" id="addButton" type="button">Add Transaction</button>
+          </div>
+        </header>
+
+        <section class="toolbar" aria-label="Data controls">
+          <label class="field compact">
+            <span>Month</span>
+            <input id="monthFilter" type="month">
+          </label>
+          <label class="field compact">
+            <span>Currency</span>
+            <select id="currencySelect">
+              <option value="USD">USD</option>
+              <option value="INR">INR</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </label>
+          <label class="field compact">
+            <span>Savings target</span>
+            <input id="savingsTarget" type="number" min="0" max="90" step="1">
+          </label>
+          <button class="button ghost" id="exportButton" type="button">Export</button>
+          <button class="button ghost" id="demoButton" type="button">Demo Data</button>
+        </section>
+
+        <section class="view active" id="view-dashboard" aria-labelledby="dashboardTitle">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">This month</p>
+              <h2 id="dashboardTitle">Command Center</h2>
+            </div>
+            <p id="monthSummary" class="section-note"></p>
+          </div>
+
+          <div class="metric-grid" id="metricGrid"></div>
+
+          <div class="dashboard-grid">
+            <section class="panel chart-panel" aria-labelledby="categoryChartTitle">
+              <div class="panel-head">
+                <h3 id="categoryChartTitle">Spend by category</h3>
+                <span id="topCategoryBadge" class="badge"></span>
+              </div>
+              <div class="donut-wrap">
+                <canvas id="categoryDonut" width="280" height="280" aria-label="Category spending chart"></canvas>
+                <div class="donut-center">
+                  <span>Spend</span>
+                  <strong id="donutTotal">--</strong>
+                </div>
+              </div>
+              <div class="legend" id="categoryLegend"></div>
+            </section>
+
+            <section class="panel chart-panel" aria-labelledby="cashflowChartTitle">
+              <div class="panel-head">
+                <h3 id="cashflowChartTitle">Cash flow forecast</h3>
+                <span class="badge" id="forecastBadge"></span>
+              </div>
+              <canvas id="cashflowChart" height="240" aria-label="Cashflow line chart"></canvas>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-transactions" aria-labelledby="transactionsTitle">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Ledger</p>
+              <h2 id="transactionsTitle">Transactions</h2>
+            </div>
+            <label class="search">
+              <span class="visually-hidden">Search transactions</span>
+              <input id="transactionSearch" type="search" placeholder="Search merchant, category, account">
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Account</th>
+                  <th class="number">Amount</th>
+                  <th class="table-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="transactionRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view" id="view-budgets" aria-labelledby="budgetsTitle">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Controls</p>
+              <h2 id="budgetsTitle">Budgets</h2>
+            </div>
+            <p class="section-note">Monthly limits are stored locally in your browser.</p>
+          </div>
+          <div class="budget-grid" id="budgetGrid"></div>
+        </section>
+
+        <section class="view" id="view-insights" aria-labelledby="insightsTitle">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">AI-style review</p>
+              <h2 id="insightsTitle">Insights</h2>
+            </div>
+            <p class="section-note">Generated locally from your transaction patterns.</p>
+          </div>
+          <div class="insight-grid" id="insightGrid"></div>
+          <section class="panel forecast-panel" aria-labelledby="forecastTitle">
+            <div class="panel-head">
+              <h3 id="forecastTitle">Recurring payments</h3>
+              <span class="badge" id="recurringBadge"></span>
+            </div>
+            <div id="recurringList" class="recurring-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="transactionDialog" class="modal">
+      <form method="dialog" id="transactionForm">
+        <div class="modal-head">
+          <h2 id="transactionDialogTitle">Add transaction</h2>
+          <button class="icon-button" value="cancel" type="submit" aria-label="Close">×</button>
+        </div>
+        <input id="transactionId" type="hidden">
+        <div class="form-grid">
+          <label class="field">
+            <span>Date</span>
+            <input id="transactionDate" type="date" required>
+          </label>
+          <label class="field">
+            <span>Amount</span>
+            <input id="transactionAmount" type="number" step="0.01" required>
+          </label>
+          <label class="field span-2">
+            <span>Description</span>
+            <input id="transactionDescription" type="text" required>
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="transactionCategory"></select>
+          </label>
+          <label class="field">
+            <span>Account</span>
+            <input id="transactionAccount" type="text" placeholder="Checking">
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="button secondary" value="cancel" type="submit">Cancel</button>
+          <button class="button primary" id="saveTransaction" value="default" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="importDialog" class="modal wide">
+      <form method="dialog" id="importForm">
+        <div class="modal-head">
+          <h2>Import transactions</h2>
+          <button class="icon-button" value="cancel" type="submit" aria-label="Close">×</button>
+        </div>
+        <label class="file-drop">
+          <input id="csvFile" type="file" accept=".csv,text/csv">
+          <span>Choose CSV file</span>
+        </label>
+        <label class="field">
+          <span>Or paste CSV</span>
+          <textarea id="csvPaste" rows="8" placeholder="Date,Description,Amount&#10;2026-05-01,Coffee,-5.45"></textarea>
+        </label>
+        <p class="import-status" id="importStatus"></p>
+        <div class="modal-actions">
+          <button class="button secondary" value="cancel" type="submit">Cancel</button>
+          <button class="button primary" id="runImport" value="default" type="submit">Import</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="logic.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
